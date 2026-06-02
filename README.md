@@ -109,9 +109,7 @@ npm install
 
 ### 3. Configure environment variables
 
-Copy the example file and edit the values:
-
-`.env`:
+Create a `.env` file in the project root with the following values:
 
 ```
 PORT=3000
