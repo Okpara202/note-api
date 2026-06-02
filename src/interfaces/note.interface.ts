@@ -1,18 +1,28 @@
 import { Document } from "mongoose";
+import { ICategory } from "./category.interface";
 
+// A note stored in the database.
 export interface INote {
   title: string;
   content: string;
+  category: ICategory;
   createdAt: Date;
   updatedAt: Date;
 }
 
+// A note as a Mongoose document (adds _id, .save(), etc).
 export interface INoteDocument extends INote, Document {}
 
-/**
- * The payload I expect when a client creates a new note.
- */
+// Body sent when creating a note.
 export interface ICreateNoteInput {
   title: string;
   content: string;
+  category: ICategory;
+}
+
+// Body sent when updating a note (all fields optional).
+export interface IUpdateNoteInput {
+  title?: string;
+  content?: string;
+  category?: ICategory;
 }

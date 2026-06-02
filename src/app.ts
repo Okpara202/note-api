@@ -1,22 +1,22 @@
 import express, { Application, Request, Response } from "express";
 import noteRoutes from "./routes/note.routes";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler";
+import { requestLogger } from "./middleware/logger";
 
 const app: Application = express();
 
-app.use(express.json());
+app.use(express.json()); // parse JSON bodies
+app.use(requestLogger); // log every request
 
-// Simple health-check endpoint to confirm the server is up.
+// Health check.
 app.get("/", (_req: Request, res: Response) => {
   res.json({ success: true, message: "Notes API is running" });
 });
 
-//Note endpoints
+// Note endpoints.
 app.use("/api/notes", noteRoutes);
 
-// handle not found
-app.use(notFoundHandler);
-
-app.use(errorHandler);
+app.use(notFoundHandler); // unknown routes -> 404
+app.use(errorHandler); // central error handler (last)
 
 export default app;

@@ -1,8 +1,6 @@
 import mongoose from "mongoose";
 
-/**
- * Connect to MongoDB using the connection string from the environment.
- */
+// Connect to MongoDB; stop the app if the connection fails.
 export const connectDB = async (uri: string): Promise<void> => {
   try {
     await mongoose.connect(uri);
