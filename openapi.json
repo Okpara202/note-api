@@ -6,6 +6,7 @@
     "description": "A note-taking REST API with categories and JWT user authentication.\n\nNote endpoints are protected: register or log in to get a token, then send it as `Authorization: Bearer <token>`. Each user only sees and edits their own notes."
   },
   "servers": [
+    { "url": "https://note-api-m71i.onrender.com", "description": "Live (Render) server" },
     { "url": "http://localhost:3000", "description": "Local development server" }
   ],
   "tags": [

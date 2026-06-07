@@ -6,8 +6,9 @@ Each note has an **id**, **title**, **content**, **category**, **owner (user)**,
 the HTTP layer, and stores data in MongoDB via Mongoose. Every note belongs to a user,
 and the note endpoints only ever show or modify the notes of the logged-in user.
 
-> **Interactive docs:** run the server and open **<http://localhost:3000/api-docs>** for
-> Swagger UI. See [API documentation (Swagger / OpenAPI)](#api-documentation-swagger--openapi).
+> **Live API:** <https://note-api-m71i.onrender.com>
+> · **Interactive docs (Swagger UI):** <https://note-api-m71i.onrender.com/api-docs>
+> See [API documentation (Swagger / OpenAPI)](#api-documentation-swagger--openapi).
 
 > **What changed over time?**
 >
@@ -224,10 +225,11 @@ The API is documented with **Swagger UI**, powered by the OpenAPI spec in
 
 ### View the docs
 
-1. Start the server (`npm run dev`).
-2. Open **<http://localhost:3000/api-docs>** in your browser.
+- **Live:** open **<https://note-api-m71i.onrender.com/api-docs>** (no setup needed).
+- **Locally:** start the server (`npm run dev`) and open **<http://localhost:3000/api-docs>**.
 
-You get an interactive page where you can read every endpoint and **try requests live**:
+In the Swagger page, use the **Servers** dropdown to choose the live or local server.
+You can read every endpoint and **try requests live**:
 
 - Run `POST /api/auth/register` (or `/login`) and copy the `token` from the response.
 - Click the green **Authorize** button (top right), paste the token, and click _Authorize_.
