@@ -4,6 +4,11 @@ import {
   ICreateNoteInput,
   IUpdateNoteInput,
 } from "../interfaces/note.interface";
+import {
+  IRegisterInput,
+  ILoginInput,
+  IAuthResponse,
+} from "../interfaces/auth.interface";
 
 // Shape of every JSON response. T is the data payload.
 export interface ApiResponse<T> {
@@ -50,3 +55,17 @@ export type NotesByCategoryRequest = Request<
 
 // Typed Response carrying an ApiResponse<T>.
 export type TypedResponse<T> = Response<ApiResponse<T>>;
+
+// POST /api/auth/register
+export type RegisterRequest = Request<
+  Record<string, never>,
+  ApiResponse<IAuthResponse>,
+  IRegisterInput
+>;
+
+// POST /api/auth/login
+export type LoginRequest = Request<
+  Record<string, never>,
+  ApiResponse<IAuthResponse>,
+  ILoginInput
+>;

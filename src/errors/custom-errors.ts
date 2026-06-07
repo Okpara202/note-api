@@ -21,3 +21,17 @@ export class BadRequestError extends AppError {
     super(message, 400);
   }
 }
+
+// 401 - not logged in / bad token.
+export class UnauthorizedError extends AppError {
+  constructor(message = "Not authorized") {
+    super(message, 401);
+  }
+}
+
+// 409 - conflict, e.g. email already registered.
+export class ConflictError extends AppError {
+  constructor(message = "Conflict") {
+    super(message, 409);
+  }
+}

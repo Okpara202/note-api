@@ -1,4 +1,4 @@
-import { Document } from "mongoose";
+import { Document, Types } from "mongoose";
 import { ICategory } from "./category.interface";
 
 // A note stored in the database.
@@ -6,6 +6,7 @@ export interface INote {
   title: string;
   content: string;
   category: ICategory;
+  user: Types.ObjectId; // the user who owns this note
   createdAt: Date;
   updatedAt: Date;
 }

@@ -36,6 +36,13 @@ const noteSchema = new Schema<INoteDocument>(
       type: categorySchema,
       required: [true, "Category is required"],
     },
+    // The owner of the note (links to a User document).
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+      index: true,
+    },
   },
   {
     timestamps: true, // auto createdAt / updatedAt

@@ -1,7 +1,11 @@
-import { Request, Response, NextFunction } from "express";
+import { Request, NextFunction } from "express";
 import { isValidObjectId } from "mongoose";
 import { Note } from "../models/note.model";
-import { BadRequestError, NotFoundError } from "../errors/custom-errors";
+import {
+  BadRequestError,
+  NotFoundError,
+  UnauthorizedError,
+} from "../errors/custom-errors";
 import {
   CreateNoteRequest,
   UpdateNoteRequest,
@@ -10,36 +14,41 @@ import {
   TypedResponse,
 } from "../types/api.types";
 import { INote } from "../interfaces/note.interface";
+import { isAuthenticated } from "../utils/is-authenticated";
 
-// Get all notes
+// Get all notes belonging to the logged-in user.
 export const getAllNotes = async (
-  _req: Request,
+  req: Request,
   res: TypedResponse<INote[]>,
   next: NextFunction,
 ) => {
   try {
-    const notes = await Note.find().sort({ createdAt: -1 });
+    if (!isAuthenticated(req)) throw new UnauthorizedError();
+
+    const notes = await Note.find({ user: req.user.userId }).sort({
+      createdAt: -1,
+    });
     res.status(200).json({ success: true, count: notes.length, data: notes });
   } catch (error) {
     next(error);
   }
 };
 
-// Get note by Id
+// Get one of the user's notes by id.
 export const getNoteById = async (
   req: NoteByIdRequest,
   res: TypedResponse<INote>,
   next: NextFunction,
 ) => {
   try {
+    if (!isAuthenticated(req)) throw new UnauthorizedError();
     const { id } = req.params;
 
-    // Reject invalid Ids
     if (!isValidObjectId(id)) {
       throw new BadRequestError(`Invalid note id: ${id}`);
     }
 
-    const note = await Note.findById(id);
+    const note = await Note.findOne({ _id: id, user: req.user.userId });
     if (!note) {
       throw new NotFoundError(`No note found with id: ${id}`);
     }
@@ -50,19 +59,20 @@ export const getNoteById = async (
   }
 };
 
-// Get notes by category id (GET /api/notes/categories/:categoryId)
+// Get the user's notes in a given category.
 export const getNotesByCategory = async (
   req: NotesByCategoryRequest,
   res: TypedResponse<INote[]>,
   next: NextFunction,
 ) => {
   try {
+    if (!isAuthenticated(req)) throw new UnauthorizedError();
     const { categoryId } = req.params;
 
-    // Find notes whose category.id matches.
-    const notes = await Note.find({ "category.id": categoryId }).sort({
-      createdAt: -1,
-    });
+    const notes = await Note.find({
+      "category.id": categoryId,
+      user: req.user.userId,
+    }).sort({ createdAt: -1 });
 
     res.status(200).json({ success: true, count: notes.length, data: notes });
   } catch (error) {
@@ -70,40 +80,48 @@ export const getNotesByCategory = async (
   }
 };
 
-// Create Note (body already validated by the validateBody middleware)
+// Create a note owned by the logged-in user (body already validated).
 export const createNote = async (
   req: CreateNoteRequest,
   res: TypedResponse<INote>,
   next: NextFunction,
 ) => {
   try {
+    if (!isAuthenticated(req)) throw new UnauthorizedError();
     const { title, content, category } = req.body;
 
-    const note = await Note.create({ title, content, category });
+    const note = await Note.create({
+      title,
+      content,
+      category,
+      user: req.user.userId,
+    });
     res.status(201).json({ success: true, data: note });
   } catch (error) {
     next(error);
   }
 };
 
-// Update Note (PUT /api/notes/:id — body already validated)
+// Update one of the user's notes (body already validated).
 export const updateNote = async (
   req: UpdateNoteRequest,
   res: TypedResponse<INote>,
   next: NextFunction,
 ) => {
   try {
+    if (!isAuthenticated(req)) throw new UnauthorizedError();
     const { id } = req.params;
 
     if (!isValidObjectId(id)) {
       throw new BadRequestError(`Invalid note id: ${id}`);
     }
 
-    // Return the updated note and re-check schema rules.
-    const note = await Note.findByIdAndUpdate(id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    // Match on id AND owner so users can't edit other people's notes.
+    const note = await Note.findOneAndUpdate(
+      { _id: id, user: req.user.userId },
+      req.body,
+      { new: true, runValidators: true },
+    );
 
     if (!note) {
       throw new NotFoundError(`No note found with id: ${id}`);
@@ -117,20 +135,24 @@ export const updateNote = async (
   }
 };
 
-// Delete note by Id
+// Delete one of the user's notes.
 export const deleteNote = async (
   req: NoteByIdRequest,
   res: TypedResponse<INote>,
   next: NextFunction,
 ) => {
   try {
+    if (!isAuthenticated(req)) throw new UnauthorizedError();
     const { id } = req.params;
 
     if (!isValidObjectId(id)) {
       throw new BadRequestError(`Invalid note id: ${id}`);
     }
 
-    const note = await Note.findByIdAndDelete(id);
+    const note = await Note.findOneAndDelete({
+      _id: id,
+      user: req.user.userId,
+    });
     if (!note) {
       throw new NotFoundError(`No note found with id: ${id}`);
     }
