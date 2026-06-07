@@ -101,7 +101,8 @@ src/
 
 ## API endpoints
 
-Base URL: `http://localhost:3000`
+Base URL (live): `https://note-api-m71i.onrender.com`
+_(running locally instead? use `http://localhost:3000`)_
 
 **Public (auth) endpoints:**
 
@@ -312,27 +313,30 @@ When it starts you should see:
 
 ```
 Connected to MongoDB
-Server listening on http://localhost:3000
+Server listening on port 3000
 ```
 
 ---
 
 ## Testing with Postman
 
+> These steps use the **live** base URL `https://note-api-m71i.onrender.com`.
+> If you're running locally, swap it for `http://localhost:3000`.
+>
 > Note endpoints are **protected** — you must register/login first and send the token.
 
-1. **Register** — `POST http://localhost:3000/api/auth/register`
+1. **Register** — `POST https://note-api-m71i.onrender.com/api/auth/register`
    - Body tab → **raw** → **JSON**:
      ```json
      { "email": "alice@example.com", "password": "secret123" }
      ```
    - Send → **201 Created**. Copy the `token` from the response.
-2. **Login** (optional, returns a fresh token) — `POST http://localhost:3000/api/auth/login`
+2. **Login** (optional, returns a fresh token) — `POST https://note-api-m71i.onrender.com/api/auth/login`
    with the same body → **200 OK** with a `token`.
 3. **Authorize the note requests** — for every `/api/notes` request, open the
    **Authorization** tab → type **Bearer Token** → paste the token. (Or add a header
    `Authorization: Bearer <token>` manually.)
-4. **Create a note** — `POST http://localhost:3000/api/notes`
+4. **Create a note** — `POST https://note-api-m71i.onrender.com/api/notes`
    - Body tab → **raw** → **JSON**:
      ```json
      {
@@ -342,11 +346,11 @@ Server listening on http://localhost:3000
      }
      ```
    - Send → **201 Created** (copy its `id`).
-5. **List my notes** — `GET http://localhost:3000/api/notes` → **200 OK**.
-6. **Get one note** — `GET http://localhost:3000/api/notes/<id>`.
-7. **Get my notes by category** — `GET http://localhost:3000/api/notes/categories/personal`.
-8. **Update a note** — `PUT http://localhost:3000/api/notes/<id>` with `{ "title": "Updated title" }` → **200 OK**.
-9. **Delete a note** — `DELETE http://localhost:3000/api/notes/<id>` → **200 OK**.
+5. **List my notes** — `GET https://note-api-m71i.onrender.com/api/notes` → **200 OK**.
+6. **Get one note** — `GET https://note-api-m71i.onrender.com/api/notes/<id>`.
+7. **Get my notes by category** — `GET https://note-api-m71i.onrender.com/api/notes/categories/personal`.
+8. **Update a note** — `PUT https://note-api-m71i.onrender.com/api/notes/<id>` with `{ "title": "Updated title" }` → **200 OK**.
+9. **Delete a note** — `DELETE https://note-api-m71i.onrender.com/api/notes/<id>` → **200 OK**.
 10. Try error / security cases:
     - Any `/api/notes` call **without** a token → **401**.
     - `POST /api/auth/register` with an existing email → **409**.
